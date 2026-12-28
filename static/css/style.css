@@ -398,7 +398,11 @@ select option {
 /* =========================
    FULLCALENDAR OVERRIDES
    ========================= */
-.fc-theme-standard .fc-scrollgrid {
+.fc {
+    color: var(--text-primary);
+}
+.fc-theme-standard .fc-scrollgrid,
+.fc-theme-standard .fc-list {
     border-color: var(--border-color);
 }
 .fc-theme-standard td, .fc-theme-standard th {
@@ -409,14 +413,40 @@ select option {
     color: var(--text-primary);
     padding: 10px 0;
 }
+.fc-col-header-cell-cushion,
+.fc-list-day-text,
+.fc-list-day-side-text {
+    color: var(--text-primary);
+    text-decoration: none;
+}
+.fc-theme-standard .fc-list-day-cushion {
+    background-color: var(--col-bg);
+}
+.fc .fc-list-event:hover td {
+    background-color: var(--col-bg);
+}
+.fc .fc-list-empty {
+    background-color: var(--card-bg);
+    color: var(--text-secondary);
+}
+.fc-theme-standard .fc-popover {
+    background-color: var(--card-bg);
+    border-color: var(--border-color);
+}
+.fc-theme-standard .fc-popover-header {
+    background-color: var(--col-bg);
+    color: var(--text-primary);
+}
 .fc .fc-toolbar-title {
     color: var(--text-primary);
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     font-weight: 600;
+    text-transform: capitalize;
 }
 .fc .fc-button-primary {
     background-color: var(--primary-color);
     border-color: var(--primary-color);
+    color: #ffffff;
 }
 .fc .fc-button-primary:hover {
     background-color: var(--primary-hover);
@@ -432,13 +462,14 @@ select option {
     text-decoration: none;
 }
 .fc-day-today {
-    background-color: rgba(79, 70, 229, 0.05) !important;
+    background-color: rgba(99, 102, 241, 0.12) !important;
 }
 .fc-event {
     border-radius: var(--radius-sm);
-    padding: 2px 4px;
+    padding: 2px 5px;
     font-size: 0.85em;
     font-weight: 500;
+    cursor: pointer;
 }
 .fc-daygrid-event {
     margin-top: 2px;
@@ -1036,102 +1067,204 @@ select option {
 }
 
 /* =========================
-   DASHBOARD LAUNCHPAD
+   DASHBOARD CALENDARIO UNIFICADO
    ========================= */
-.launchpad-container {
+.dashboard-calendar-page {
     display: flex;
     flex-direction: column;
-    gap: 30px;
+    gap: 20px;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 20px;
+    width: 100%;
 }
 
 .dashboard-hero {
-    text-align: center;
-    padding: 30px 20px;
-    background: linear-gradient(135deg, rgba(30,30,40,0.8), rgba(25,25,35,0.8));
+    padding: 22px 26px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.dashboard-hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 8px;
 }
 
 .dashboard-hero h2 {
-    margin-bottom: 15px;
+    margin: 0;
     color: var(--primary-color);
-    font-size: 2rem;
+    font-size: 1.7rem;
+}
+
+.dashboard-casa-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    background: var(--col-bg);
+    border: 1px solid var(--border-color);
+    padding: 5px 14px;
+    border-radius: 999px;
 }
 
 .dashboard-hero p {
-    font-size: 1.2rem;
+    font-size: 1.05rem;
     color: var(--text-secondary);
     margin: 0;
 }
 
+.dashboard-calendar-card {
+    padding: 22px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.dashboard-calendar-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.calendar-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.calendar-filter-btn {
+    padding: 0.55rem 1.1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    background: var(--col-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.calendar-filter-btn:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-1px);
+}
+
+.calendar-filter-btn.active {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #ffffff;
+}
+
+.calendar-legend {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.dot-tareas { background: #0d6efd; }
+.dot-menus { background: #f59e0b; }
+.dot-eventos { background: #7c3aed; }
+
+/* Contraste de botones de calendario y filtros en temas con acento claro */
+body.tema-bento-oscuro .calendar-filter-btn {
+    border-radius: 999px;
+}
+body.tema-bento-oscuro .calendar-filter-btn.active,
+body.tema-bento-oscuro .fc .fc-button-primary {
+    color: #1f1d2b;
+    font-weight: 700;
+}
+body.tema-bosque-zen .calendar-filter-btn.active,
+body.tema-bosque-zen .fc .fc-button-primary {
+    color: #0f1d14;
+    font-weight: 700;
+}
+body.tema-noche-oled .calendar-filter-btn.active,
+body.tema-noche-oled .fc .fc-button-primary {
+    color: #000000;
+    font-weight: 700;
+}
+
+/* Grid de tarjetas reutilizado en Mascotas */
 .launchpad-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 25px;
+    gap: 20px;
     padding-bottom: 30px;
 }
-
 .launchpad-card {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-    padding: 25px;
+    padding: 22px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
 }
-
-.launchpad-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 8px 8px 16px rgba(0, 0, 0, 0.6), 
-                -8px -8px 16px rgba(255, 255, 255, 0.05),
-                inset 0 0 0 rgba(0, 0, 0, 0.5), 
-                inset 0 0 0 rgba(255, 255, 255, 0.05);
-}
-
 .launchpad-header {
     display: flex;
     align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
+    gap: 12px;
+    margin-bottom: 14px;
 }
-
-.launchpad-icon {
-    font-size: 2rem;
-}
-
-.launchpad-header h3 {
-    margin: 0;
-    font-size: 1.3rem;
-    color: var(--text-primary);
-}
-
-.launchpad-desc {
-    color: var(--text-secondary);
-    font-size: 0.95rem;
-    line-height: 1.5;
-    margin-bottom: 20px;
-    flex-grow: 1;
-}
-
-.launchpad-status {
-    margin-bottom: 20px;
-    font-size: 0.95rem;
-    background: rgba(0,0,0,0.2);
-    padding: 10px;
-    border-radius: 8px;
-}
-
-.launchpad-card .btn {
-    width: 100%;
-    text-align: center;
-}
+.launchpad-icon { font-size: 1.8rem; }
+.launchpad-header h3 { margin: 0; font-size: 1.25rem; color: var(--text-primary); }
+.launchpad-desc { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5; flex-grow: 1; }
 
 @media (max-width: 768px) {
     .launchpad-grid {
         grid-template-columns: 1fr;
     }
+    .dashboard-calendar-page {
+        padding: 12px;
+        gap: 14px;
+    }
+    .dashboard-hero {
+        padding: 16px;
+    }
     .dashboard-hero h2 {
-        font-size: 1.6rem;
+        font-size: 1.35rem;
     }
     .dashboard-hero p {
-        font-size: 1rem;
+        font-size: 0.95rem;
+    }
+    .dashboard-calendar-card {
+        padding: 14px;
+    }
+    .calendar-filter-btn {
+        padding: 0.45rem 0.8rem;
+        font-size: 0.85rem;
     }
 }
 

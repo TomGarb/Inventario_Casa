@@ -19,7 +19,7 @@ class Usuario(UserMixin, db.Model):
     recibir_alertas_vencimiento = db.Column(db.Boolean, default=True)
     recibir_recordatorios_tareas = db.Column(db.Boolean, default=True)
     tema_ui = db.Column(db.String(50), default='tema-neomorfico')
-    widgets_dashboard = db.Column(db.Text, default='["inventario","compras","finanzas","tareas","logistica","menus","metricas","mascotas"]')
+    widgets_dashboard = db.Column(db.Text, default='["inventario","compras","tareas","logistica","menus","mascotas"]')
 
     def set_password(self, password):
         self.password_hash = generate_password_hash(password)
@@ -37,7 +37,7 @@ class Usuario(UserMixin, db.Model):
             'recibir_alertas_vencimiento': self.recibir_alertas_vencimiento,
             'recibir_recordatorios_tareas': self.recibir_recordatorios_tareas,
             'tema_ui': self.tema_ui or 'tema-neomorfico',
-            'widgets_dashboard': self.widgets_dashboard or '["inventario","compras","finanzas","tareas","logistica","menus","metricas","mascotas"]'
+            'widgets_dashboard': self.widgets_dashboard or '["inventario","compras","tareas","logistica","menus","mascotas"]'
         }
 
 
@@ -297,40 +297,6 @@ class Movimiento(db.Model):
             'producto_nombre': self.rel_producto.nombre if self.rel_producto else None
         }
 
-class Gasto(db.Model):
-    __tablename__ = 'gastos'
-    casa_id = db.Column(db.Integer, db.ForeignKey('casas.id'))
-    id = db.Column(db.Integer, primary_key=True)
-    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
-    monto = db.Column(db.Float, nullable=False)
-    descripcion = db.Column(db.String(200), nullable=False)
-    fecha = db.Column(db.Date, nullable=False, default=date.today)
-    imagen_ticket_url = db.Column(db.String(500), nullable=True)
-    
-    pagador = db.relationship('Usuario', backref='gastos_pagados')
-    divisiones = db.relationship('DivisionGasto', backref='rel_gasto', cascade='all, delete-orphan')
-    detalles = db.relationship('DetalleGasto', backref='rel_gasto', cascade='all, delete-orphan')
-
-class DetalleGasto(db.Model):
-    __tablename__ = 'detalle_gastos'
-    casa_id = db.Column(db.Integer, db.ForeignKey('casas.id'))
-    id = db.Column(db.Integer, primary_key=True)
-    gasto_id = db.Column(db.Integer, db.ForeignKey('gastos.id'), nullable=False)
-    descripcion = db.Column(db.String(200), nullable=False)
-    cantidad = db.Column(db.Float, default=1.0)
-    precio_unitario = db.Column(db.Float, nullable=False)
-
-class DivisionGasto(db.Model):
-    __tablename__ = 'division_gastos'
-    casa_id = db.Column(db.Integer, db.ForeignKey('casas.id'))
-    id = db.Column(db.Integer, primary_key=True)
-    gasto_id = db.Column(db.Integer, db.ForeignKey('gastos.id'), nullable=False)
-    usuario_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=False)
-    monto_adeudado = db.Column(db.Float, nullable=False)
-    esta_pagado = db.Column(db.Boolean, default=False)
-    
-    usuario = db.relationship('Usuario', backref='deudas')
-
 class EventoLogistico(db.Model):
     __tablename__ = 'eventos_logisticos'
     casa_id = db.Column(db.Integer, db.ForeignKey('casas.id'))
@@ -386,30 +352,6 @@ class MenuSemanal(db.Model):
     
     receta = db.relationship('Receta', backref='asignaciones')
 
-
-class MetaAhorro(db.Model):
-    __tablename__ = 'metas_ahorro'
-    casa_id = db.Column(db.Integer, db.ForeignKey('casas.id'))
-    id = db.Column(db.Integer, primary_key=True)
-    nombre = db.Column(db.String(100), nullable=False)
-    monto_objetivo = db.Column(db.Float, nullable=False)
-    monto_actual = db.Column(db.Float, default=0.0)
-    fecha_limite = db.Column(db.Date, nullable=True)
-    icono = db.Column(db.String(50), default='🎯')
-    completada = db.Column(db.Boolean, default=False)
-
-    def to_dict(self):
-        pct = round((self.monto_actual / self.monto_objetivo) * 100, 1) if self.monto_objetivo > 0 else 0
-        return {
-            'id': self.id,
-            'nombre': self.nombre,
-            'monto_objetivo': self.monto_objetivo,
-            'monto_actual': self.monto_actual,
-            'fecha_limite': self.fecha_limite.isoformat() if self.fecha_limite else None,
-            'icono': self.icono,
-            'completada': self.completada,
-            'porcentaje': min(pct, 100)
-        }
 
 class SuscripcionDeporte(db.Model):
     __tablename__ = 'suscripciones_deporte'

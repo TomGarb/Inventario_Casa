@@ -1,4 +1,4 @@
-Write-Host "=========================================" -ForegroundColor Cyan
+﻿Write-Host "=========================================" -ForegroundColor Cyan
 Write-Host "   Iniciando configuracion de HomeStock  " -ForegroundColor Cyan
 Write-Host "=========================================" -ForegroundColor Cyan
 
@@ -12,12 +12,7 @@ if (-not (Test-Path ".env")) {
     [Security.Cryptography.RNGCryptoServiceProvider]::Create().GetBytes($bytes)
     $secretKey = [Convert]::ToBase64String($bytes)
     
-    Write-Host "`n--- PASO 1: INTELIGENCIA ARTIFICIAL (Opcional) ---" -ForegroundColor Magenta
-    Write-Host "Si dejas esto en blanco, la plataforma web funcionara al 100%, pero la IA no podra leer tus tickets." -ForegroundColor Gray
-    Write-Host "1. Ingresa a: https://aistudio.google.com/app/apikey"
-    $gemini = Read-Host "-> Pega tu GEMINI_API_KEY aqui (o presiona ENTER para omitir)"
-    
-    Write-Host "`n--- PASO 2: BOT DE TELEGRAM (Opcional) ---" -ForegroundColor Magenta
+    Write-Host "`n--- PASO 1: BOT DE TELEGRAM (Opcional) ---" -ForegroundColor Magenta
     Write-Host "Si dejas esto en blanco, el bot de Telegram estara apagado temporalmente." -ForegroundColor Gray
     Write-Host "1. Habla con '@BotFather' en Telegram y usa el comando /newbot"
     $telegram = Read-Host "-> Pega tu TELEGRAM_TOKEN aqui (o presiona ENTER para omitir)"
@@ -30,15 +25,14 @@ DATABASE_URL=postgresql://homestock_user:homestock_pass@db:5432/homestock_db
 SECRET_KEY=$secretKey
 
 # APIs Externas
-GEMINI_API_KEY=$gemini
 TELEGRAM_TOKEN=$telegram
 OPENWEATHER_API_KEY=
 OPENWEATHER_CITY=Buenos Aires, AR
 "@
     Set-Content -Path ".env" -Value $envContent
     Write-Host "`nArchivo .env generado con exito." -ForegroundColor Green
-    if ($gemini -eq "" -or $telegram -eq "") {
-        Write-Host "Aviso: Omitiste algunas claves. Para agregarlas luego, solo edita el archivo '.env' y ejecuta 'docker-compose restart'." -ForegroundColor Yellow
+    if ($telegram -eq "") {
+        Write-Host "Aviso: Omitiste TELEGRAM_TOKEN. Para agregarlo luego, edita el archivo '.env' y ejecuta 'docker-compose restart'." -ForegroundColor Yellow
     }
 } else {
     Write-Host "El archivo .env ya existe. Saltando generacion." -ForegroundColor Green

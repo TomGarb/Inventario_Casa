@@ -12,12 +12,7 @@ if [ ! -f .env ]; then
     # Generar clave secreta automaticamente
     SECRET_KEY=$(head -c 32 /dev/urandom | base64)
     
-    echo -e "\e[35m\n--- PASO 1: INTELIGENCIA ARTIFICIAL (Opcional) ---\e[0m"
-    echo -e "\e[90mSi dejas esto en blanco, la plataforma web funcionara al 100%, pero la IA no leera tus tickets.\e[0m"
-    echo "1. Ingresa a: https://aistudio.google.com/app/apikey"
-    read -p "-> Pega tu GEMINI_API_KEY aqui (o presiona ENTER para omitir): " GEMINI_KEY
-    
-    echo -e "\e[35m\n--- PASO 2: BOT DE TELEGRAM (Opcional) ---\e[0m"
+    echo -e "\e[35m\n--- PASO 1: BOT DE TELEGRAM (Opcional) ---\e[0m"
     echo -e "\e[90mSi dejas esto en blanco, el bot de Telegram estara apagado temporalmente.\e[0m"
     echo "1. Habla con '@BotFather' en Telegram y usa el comando /newbot"
     read -p "-> Pega tu TELEGRAM_TOKEN aqui (o presiona ENTER para omitir): " TELEGRAM_KEY
@@ -30,15 +25,14 @@ DATABASE_URL=postgresql://homestock_user:homestock_pass@db:5432/homestock_db
 SECRET_KEY=$SECRET_KEY
 
 # APIs Externas
-GEMINI_API_KEY=$GEMINI_KEY
 TELEGRAM_TOKEN=$TELEGRAM_KEY
 OPENWEATHER_API_KEY=
 OPENWEATHER_CITY=Buenos Aires, AR
 EOF
     echo -e "\e[32m\nArchivo .env generado con exito.\e[0m"
     
-    if [ -z "$GEMINI_KEY" ] || [ -z "$TELEGRAM_KEY" ]; then
-        echo -e "\e[33mAviso: Omitiste algunas claves. Para agregarlas luego, solo edita el archivo '.env' y ejecuta 'docker-compose restart'.\e[0m"
+    if [ -z "$TELEGRAM_KEY" ]; then
+        echo -e "\e[33mAviso: Omitiste TELEGRAM_TOKEN. Para agregarlo luego, edita el archivo '.env' y ejecuta 'docker-compose restart'.\e[0m"
     fi
 else
     echo -e "\e[32mEl archivo .env ya existe. Saltando generacion.\e[0m"

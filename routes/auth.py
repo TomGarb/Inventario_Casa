@@ -1,13 +1,32 @@
 from flask import Blueprint, request, jsonify, render_template, redirect, url_for, flash, current_app
 from flask_login import login_required, current_user, login_user, logout_user
-from extensions import db
+from extensions import db, bot
 from models.database import Usuario, SuscripcionDeporte
+import os
 import random
 import string
 from utils import admin_required
 from services.api_eventos import sync_eventos_deportivos
 
 auth_bp = Blueprint('auth', __name__)
+_cached_bot_username = None
+
+def _get_telegram_bot_username():
+    global _cached_bot_username
+    env_name = os.getenv('TELEGRAM_BOT_USERNAME', '').strip().lstrip('@')
+    if env_name:
+        return env_name
+    if _cached_bot_username:
+        return _cached_bot_username
+    if bot:
+        try:
+            me = bot.get_me()
+            if me and me.username:
+                _cached_bot_username = me.username
+                return _cached_bot_username
+        except Exception:
+            pass
+    return 'inventario_stock_bot'
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login_page():
@@ -106,27 +125,17 @@ def logout():
 @auth_bp.route('/perfil')
 @login_required
 def perfil():
-    import os
-    import json
     from models.database import Casa
     casa_actual = Casa.query.get(current_user.casa_activa_id) if current_user.casa_activa_id else None
     
-    telegram_configured = bool(os.getenv('TELEGRAM_TOKEN'))
-    gemini_configured = bool(os.getenv('GEMINI_API_KEY'))
-    
-    widgets_list = ["inventario", "compras", "finanzas", "tareas", "logistica", "menus", "metricas", "mascotas"]
-    if current_user.widgets_dashboard:
-        try:
-            widgets_list = json.loads(current_user.widgets_dashboard)
-        except Exception:
-            pass
+    telegram_configured = bot is not None
+    telegram_bot_username = _get_telegram_bot_username()
     
     return render_template('views/perfil.html', 
                            active_page='perfil', 
                            casa_actual=casa_actual,
                            telegram_configured=telegram_configured,
-                           gemini_configured=gemini_configured,
-                           user_widgets=widgets_list,
+                           telegram_bot_username=telegram_bot_username,
                            user_tema=current_user.tema_ui or 'tema-neomorfico')
 
 

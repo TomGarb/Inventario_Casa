@@ -8,7 +8,7 @@
 <div class="perfil-container">
     <div class="perfil-sidebar">
         <button class="perfil-tab-btn active" data-target="panel-cuenta">👤 Cuenta & Seguridad</button>
-        <button class="perfil-tab-btn" data-target="panel-apariencia">🎨 Apariencia & Dashboard</button>
+        <button class="perfil-tab-btn" data-target="panel-apariencia">🎨 Apariencia</button>
         <button class="perfil-tab-btn" data-target="panel-notif">🔔 Notificaciones</button>
         <button class="perfil-tab-btn" data-target="panel-entret">🎬 Entretenimiento</button>
         {% if current_user.is_admin %}
@@ -22,24 +22,12 @@
             <div class="dash-card">
                 <h3 class="dash-header">Bienvenido, {{ current_user.username }}</h3>
 
-                {% if not telegram_configured or not gemini_configured %}
-                <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid var(--danger-color); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
-                    <h4 style="color: var(--danger-color); margin-top: 0; margin-bottom: 10px;">⚠️ APIs Faltantes detectadas</h4>
-                    <p style="font-size: 0.9rem; margin-bottom: 10px;">El sistema está funcionando en modo local sin algunas de las inteligencias externas. Para activar todo el potencial del ecosistema, añade las llaves faltantes en tu servidor:</p>
-                    <ul style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 20px; margin-bottom: 15px;">
-                        {% if not gemini_configured %}
-                        <li style="margin-bottom: 5px;"><strong>GEMINI_API_KEY:</strong> Faltante. Obténla en <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: var(--primary-color);">Google AI Studio</a>.</li>
-                        {% endif %}
-                        {% if not telegram_configured %}
-                        <li style="margin-bottom: 5px;"><strong>TELEGRAM_TOKEN:</strong> Faltante. Habla con <a href="https://t.me/BotFather" target="_blank" style="color: var(--primary-color);">@BotFather</a> y usa /newbot.</li>
-                        {% endif %}
-                    </ul>
-                    <p style="font-size: 0.9rem; margin-bottom: 5px;"><strong>¿Cómo cargarlas?</strong></p>
-                    <ol style="font-size: 0.85rem; color: var(--text-secondary); margin-left: 20px; margin-bottom: 0;">
-                        <li>Abre el archivo <code>.env</code> en la carpeta raíz del proyecto (junto a docker-compose.yml).</li>
-                        <li>Añade o edita las variables: <code>GEMINI_API_KEY=tu_llave</code> y/o <code>TELEGRAM_TOKEN=tu_token</code>.</li>
-                        <li>En la consola de tu servidor ejecuta: <code>docker-compose restart</code></li>
-                    </ol>
+                {% if not telegram_configured %}
+                <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid var(--warning-color); padding: 14px; border-radius: 8px; margin-bottom: 20px;">
+                    <h4 style="color: var(--warning-color); margin-top: 0; margin-bottom: 6px;">ℹ️ Bot de Telegram inactivo</h4>
+                    <p style="font-size: 0.9rem; margin: 0; color: var(--text-secondary);">
+                        El bot central de HomeStock aún no está conectado en este servidor. Cuando esté activo, podrás vincular tu cuenta con un código en segundos desde aquí.
+                    </p>
                 </div>
                 {% endif %}
 
@@ -52,19 +40,33 @@
                 </p>
 
                 <div style="margin-top: 20px;">
-                    <h4>Vincular Bot de Telegram</h4>
-                    <p style="color: var(--text-primary); font-size: 0.9rem; margin-bottom: 10px;">
-                        Si quieres añadir productos y recibir alertas por Telegram, necesitas vincular tu cuenta con nuestro Bot.
+                    <h4>🤖 Vincular con el Bot Oficial de HomeStock</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.92rem; margin: 8px 0 14px 0;">
+                        Todos los usuarios utilizan el mismo bot oficial de Telegram (<strong>@{{ telegram_bot_username }}</strong>). No necesitas crear ningún bot nuevo; solo sigue estos 3 pasos:
                     </p>
+
+                    <ol style="font-size: 0.9rem; color: var(--text-primary); margin-left: 20px; margin-bottom: 16px; line-height: 1.7;">
+                        <li>Haz clic en <strong>Generar Token de Vinculación</strong> para crear tu código personal de un solo uso.</li>
+                        <li>Abre el bot en Telegram buscando <code>@{{ telegram_bot_username }}</code> o usando el botón directo de abajo.</li>
+                        <li>Toca <strong>Iniciar</strong> y envíale el comando <code>/vincular TU_TOKEN</code>.</li>
+                    </ol>
                     
-                    <button id="btn-generar-token" class="btn btn-primary">Generar Token de Vinculación</button>
+                    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+                        <button id="btn-generar-token" class="btn btn-primary">🔑 Generar Token de Vinculación</button>
+                        <a href="https://t.me/{{ telegram_bot_username }}" target="_blank" rel="noopener noreferrer" class="btn btn-telegram" style="text-decoration: none;">
+                            ✈️ Abrir @{{ telegram_bot_username }} en Telegram
+                        </a>
+                    </div>
                     
                     <div id="token-container" style="display: none; margin-top: 15px; padding: 15px; background: rgba(99, 102, 241, 0.1); border: 1px solid var(--primary-color); border-radius: 8px;">
-                        <p style="margin-bottom: 10px;">Abre Telegram y envíale este comando al bot:</p>
-                        <code style="font-size: 1.2rem; display: block; padding: 10px; background: var(--bg-color); border-radius: 4px; text-align: center; letter-spacing: 2px;" id="token-code">
-                            /vincular ABC123
-                        </code>
-                        <p style="margin-top: 10px; font-size: 0.8rem; color: #aaa;">El token expira pronto y solo se puede usar una vez.</p>
+                        <p style="margin-bottom: 10px;">Copia y envía este comando a <strong>@{{ telegram_bot_username }}</strong>:</p>
+                        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                            <code style="font-size: 1.15rem; flex: 1; padding: 10px; background: var(--bg-color); border-radius: 6px; text-align: center; letter-spacing: 1px; color: var(--text-primary);" id="token-code">
+                                /vincular ABC123
+                            </code>
+                            <button type="button" class="btn btn-secondary" onclick="copiarComandoToken()">📋 Copiar</button>
+                        </div>
+                        <p style="margin-top: 10px; font-size: 0.8rem; color: var(--text-secondary);">Este código es personal y solo se puede usar una vez.</p>
                     </div>
                 </div>
 
@@ -149,79 +151,6 @@
                         </div>
                         <span class="theme-badge">{% if user_tema == 'tema-bosque-zen' %}Activo ✓{% endif %}</span>
                     </div>
-                </div>
-
-                <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 30px 0;">
-
-                <h3 class="dash-header">🖥️ Módulos Visibles en el Dashboard</h3>
-                <p style="color: var(--text-secondary); margin-bottom: 20px;">
-                    Enciende o apaga las tarjetas que deseas visualizar en la pantalla de inicio de tu hogar:
-                </p>
-
-                <div class="widgets-toggle-grid">
-                    <label class="toggle-container">
-                        <span class="toggle-label">📦 Inventario de Productos</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="inventario" {% if 'inventario' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
-
-                    <label class="toggle-container">
-                        <span class="toggle-label">🛒 Lista de Compras</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="compras" {% if 'compras' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
-
-                    <label class="toggle-container">
-                        <span class="toggle-label">💸 Finanzas y Gastos</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="finanzas" {% if 'finanzas' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
-
-                    <label class="toggle-container">
-                        <span class="toggle-label">🧹 Tareas del Hogar</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="tareas" {% if 'tareas' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
-
-                    <label class="toggle-container">
-                        <span class="toggle-label">📅 Calendario Logístico</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="logistica" {% if 'logistica' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
-
-                    <label class="toggle-container">
-                        <span class="toggle-label">🍽️ Planificador de Menús</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="menus" {% if 'menus' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
-
-                    <label class="toggle-container">
-                        <span class="toggle-label">📊 Métricas y Metas</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="metricas" {% if 'metricas' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
-
-                    <label class="toggle-container">
-                        <span class="toggle-label">🐾 Mascotas (Pet Care)</span>
-                        <div class="toggle-wrapper">
-                            <input type="checkbox" class="toggle-input widget-toggle-input" data-widget="mascotas" {% if 'mascotas' in user_widgets %}checked{% endif %} onchange="actualizarWidgetsDashboard()">
-                            <div class="toggle-switch"></div>
-                        </div>
-                    </label>
                 </div>
             </div>
         </div>

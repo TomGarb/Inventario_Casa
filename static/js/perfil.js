@@ -13,6 +13,14 @@ document.getElementById('btn-generar-token').addEventListener('click', async () 
     }
 });
 
+function copiarComandoToken() {
+    const text = document.getElementById('token-code').innerText.trim();
+    if (!text) return;
+    navigator.clipboard.writeText(text)
+        .then(() => showToast('Comando copiado al portapapeles', 'info'))
+        .catch(() => alert('Copia manualmente: ' + text));
+}
+
 // Admin Logic
 async function loadUsuarios() {
     try {

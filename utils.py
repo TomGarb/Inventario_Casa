@@ -4,7 +4,6 @@ from flask_login import current_user
 from extensions import db
 from datetime import datetime, date, timedelta
 import calendar
-from collections import defaultdict
 
 def is_authorized(user_id):
     from models.database import Usuario
@@ -64,49 +63,6 @@ def crud_update(modelo, id_entidad, requeridos, campos_adicionales=None):
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
-
-def calcular_balances_globales():
-    from models.database import DivisionGasto, Usuario
-    divisiones = DivisionGasto.query.filter_by(esta_pagado=False).all()
-    deudas = defaultdict(lambda: defaultdict(float))
-    
-    for div in divisiones:
-        deudor = div.usuario_id
-        acreedor = div.rel_gasto.usuario_id
-        if deudor != acreedor:
-            deudas[deudor][acreedor] += div.monto_adeudado
-            
-    usuarios_ids = list(deudas.keys())
-    for deudor in usuarios_ids:
-        for acreedor in list(deudas[deudor].keys()):
-            if deudor in deudas[acreedor]:
-                deuda_ida = deudas[deudor][acreedor]
-                deuda_vuelta = deudas[acreedor][deudor]
-                
-                if deuda_ida > deuda_vuelta:
-                    deudas[deudor][acreedor] -= deuda_vuelta
-                    del deudas[acreedor][deudor]
-                elif deuda_vuelta > deuda_ida:
-                    deudas[acreedor][deudor] -= deuda_ida
-                    del deudas[deudor][acreedor]
-                else:
-                    del deudas[deudor][acreedor]
-                    del deudas[acreedor][deudor]
-                    
-    resultado = []
-    for deudor_id, deudores_dict in deudas.items():
-        for acreedor_id, monto in deudores_dict.items():
-            u_deudor = db.session.get(Usuario, deudor_id)
-            u_acreedor = db.session.get(Usuario, acreedor_id)
-            if u_deudor and u_acreedor and monto > 0:
-                resultado.append({
-                    'deudor_id': deudor_id,
-                    'deudor_nombre': u_deudor.username,
-                    'acreedor_id': acreedor_id,
-                    'acreedor_nombre': u_acreedor.username,
-                    'monto': round(monto, 2)
-                })
-    return resultado
 
 def calcular_proxima_fecha(tarea, desde_fecha):
     if not desde_fecha:

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>HomeStock Bot</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3.0">
 
 
     <script>
@@ -65,7 +65,7 @@
                 <a href="{{ url_for('main.dashboard') }}" class="nav-btn {% if active_page == 'dashboard' %}active{% endif %}"><span>📊</span> Dashboard</a>
                 
                 <div class="nav-dropdown">
-                    <button class="nav-dropbtn nav-btn {% if active_page in ['inventario', 'compras', 'menus'] %}active{% endif %}">
+                    <button class="nav-dropbtn nav-btn {% if active_page in ['inventario', 'compras', 'menus', 'mascotas'] %}active{% endif %}">
                         <span>📦</span> Operaciones <span class="arrow">▼</span>
                     </button>
                     <div class="nav-dropdown-content neo-card">
@@ -86,16 +86,7 @@
                     </div>
                 </div>
 
-                <div class="nav-dropdown">
-                    <button class="nav-dropbtn nav-btn {% if active_page in ['finanzas', 'casas', 'metricas'] %}active{% endif %}">
-                        <span>⚙️</span> Gestión <span class="arrow">▼</span>
-                    </button>
-                    <div class="nav-dropdown-content neo-card">
-                        <a href="{{ url_for('finanzas.finanzas_page') }}" class="nav-btn {% if active_page == 'finanzas' %}active{% endif %}"><span>💸</span> Finanzas</a>
-                        <a href="{{ url_for('casas.gestionar_casas') }}" class="nav-btn {% if active_page == 'casas' %}active{% endif %}"><span>🏠</span> Casas</a>
-                        <a href="{{ url_for('main.metricas') }}" class="nav-btn {% if active_page == 'metricas' %}active{% endif %}"><span>📊</span> Métricas</a>
-                    </div>
-                </div>
+                <a href="{{ url_for('casas.gestionar_casas') }}" class="nav-btn {% if active_page == 'casas' %}active{% endif %}"><span>🏠</span> Casas</a>
 
                 <div class="nav-dropdown">
                     <button class="nav-dropbtn nav-btn {% if active_page == 'perfil' %}active{% endif %}">

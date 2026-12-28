@@ -109,16 +109,12 @@ def eliminar_casa(casa_id):
     casa = Casa.query.get_or_404(casa_id)
     
     # Import all models to manually delete by casa_id
-    from models.database import (DetalleGasto, DivisionGasto, Gasto, IngredienteReceta, Receta, MenuSemanal, 
+    from models.database import (IngredienteReceta, Receta, MenuSemanal, 
                                  HistorialTarea, SaltoTarea, Tarea, ModeloTarea, Movimiento, Producto, SubUbicacion, 
-                                 Ubicacion, Sala, Comercio, EventoLogistico, HorarioComidas, MetaAhorro, 
+                                 Ubicacion, Sala, Comercio, EventoLogistico, HorarioComidas, 
                                  SuscripcionDeporte, Mascota, ConfiguracionGlobal)
                                  
     # 1. Leaves to Roots (Order matters for foreign keys if no ON DELETE CASCADE in DB)
-    DetalleGasto.query.filter_by(casa_id=casa.id).delete()
-    DivisionGasto.query.filter_by(casa_id=casa.id).delete()
-    Gasto.query.filter_by(casa_id=casa.id).delete()
-    
     IngredienteReceta.query.filter_by(casa_id=casa.id).delete()
     Receta.query.filter_by(casa_id=casa.id).delete()
     MenuSemanal.query.filter_by(casa_id=casa.id).delete()
@@ -139,7 +135,6 @@ def eliminar_casa(casa_id):
     
     EventoLogistico.query.filter_by(casa_id=casa.id).delete()
     HorarioComidas.query.filter_by(casa_id=casa.id).delete()
-    MetaAhorro.query.filter_by(casa_id=casa.id).delete()
     SuscripcionDeporte.query.filter_by(casa_id=casa.id).delete()
     Mascota.query.filter_by(casa_id=casa.id).delete()
     
