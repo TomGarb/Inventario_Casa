@@ -104,22 +104,39 @@ apihelper.CONNECT_TIMEOUT = 120
 # ==========================================
 @app.before_request
 def require_login():
-    allowed_routes = ['auth.login_page', 'auth.register_page', 'static', 'main.tv_dashboard', 'main.get_tv_data']
+    allowed_routes = ['auth.login_page', 'auth.register_page', 'casas.unirse_por_link', 'static', 'main.tv_dashboard', 'main.get_tv_data']
     if request.endpoint not in allowed_routes and not current_user.is_authenticated:
         if request.path.startswith('/api/'):
             return jsonify({'error': 'Unauthorized'}), 401
         return redirect(url_for('auth.login_page'))
         
     if current_user.is_authenticated and not getattr(current_user, 'is_tablet', False):
-        if 'current_casa_id' not in session and current_user.casa_activa_id:
-            session['current_casa_id'] = current_user.casa_activa_id
+        casas_aceptadas = [r.casa_id for r in current_user.casas_rel if r.estado_invitacion == 'aceptada']
+        current_casa = session.get('current_casa_id') or current_user.casa_activa_id
+        
+        if current_casa not in casas_aceptadas:
+            current_casa = casas_aceptadas[0] if casas_aceptadas else None
+            if current_casa:
+                session['current_casa_id'] = current_casa
+                if current_user.casa_activa_id != current_casa:
+                    current_user.casa_activa_id = current_casa
+                    db.session.commit()
+            else:
+                session.pop('current_casa_id', None)
+                if current_user.casa_activa_id is not None:
+                    current_user.casa_activa_id = None
+                    db.session.commit()
+        elif session.get('current_casa_id') != current_casa:
+            session['current_casa_id'] = current_casa
             
-        allowed_casa_routes = ['casas.seleccionar', 'casas.nueva', 'casas.api_casas', 'auth.logout', 'static']
-        if not session.get('current_casa_id') and request.endpoint not in allowed_casa_routes and not request.path.startswith('/api/'):
-            if current_user.casas_rel:
-                session['current_casa_id'] = current_user.casas_rel[0].casa_id
-                current_user.casa_activa_id = session['current_casa_id']
-                db.session.commit()
+        allowed_sin_casa = [
+            'casas.gestionar_casas', 'casas.seleccionar', 'casas.nueva',
+            'casas.unirse_por_link', 'casas.buscar_casas', 'casas.solicitar_union',
+            'casas.cancelar_solicitud', 'casas.responder_solicitud',
+            'auth.logout', 'auth.perfil', 'static'
+        ]
+        if not session.get('current_casa_id') and request.endpoint not in allowed_sin_casa and not request.path.startswith('/api/'):
+            return redirect(url_for('casas.gestionar_casas'))
 
     if current_user.is_authenticated and getattr(current_user, 'is_tablet', False):
         allowed_tablet_endpoints = [
@@ -136,6 +153,23 @@ def require_login():
         ]
         if request.endpoint not in allowed_tablet_endpoints:
             return redirect(url_for('main.tablet_dashboard'))
+
+@app.context_processor
+def inject_pending_requests():
+    if not current_user.is_authenticated or getattr(current_user, 'is_tablet', False):
+        return {'pending_join_requests_count': 0}
+    from models.database import UsuarioCasa
+    admin_casa_ids = [
+        r.casa_id for r in current_user.casas_rel
+        if r.rol == 'admin' and r.estado_invitacion == 'aceptada'
+    ]
+    if not admin_casa_ids:
+        return {'pending_join_requests_count': 0}
+    count = UsuarioCasa.query.filter(
+        UsuarioCasa.casa_id.in_(admin_casa_ids),
+        UsuarioCasa.estado_invitacion == 'pendiente'
+    ).count()
+    return {'pending_join_requests_count': count}
 
 # ==========================================
 # 3. TAREAS PROGRAMADAS (USADAS POR SCHEDULER)

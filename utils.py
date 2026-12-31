@@ -10,10 +10,56 @@ def is_authorized(user_id):
     user = Usuario.query.filter_by(telegram_chat_id=str(user_id)).first()
     return user is not None
 
+def generar_codigo_casa(length=8):
+    import random
+    import string
+    from models.database import Casa
+    chars = string.ascii_uppercase + string.digits
+    for _ in range(20):
+        codigo = ''.join(random.choices(chars, k=length))
+        if not Casa.query.filter_by(codigo_invitacion=codigo).first():
+            return codigo
+    return ''.join(random.choices(chars, k=length + 4))
+
+def es_admin_casa(user, casa_id=None):
+    if not user or not getattr(user, 'is_authenticated', False):
+        return False
+    if getattr(user, 'is_admin', False):
+        return True
+    from flask import session
+    from models.database import UsuarioCasa
+    target_casa_id = casa_id or session.get('current_casa_id') or getattr(user, 'casa_activa_id', None)
+    if not target_casa_id:
+        return False
+    rel = UsuarioCasa.query.filter_by(
+        usuario_id=user.id,
+        casa_id=target_casa_id,
+        rol='admin',
+        estado_invitacion='aceptada'
+    ).first()
+    return rel is not None
+
+def crear_solicitud_union(usuario, casa):
+    from models.database import UsuarioCasa
+    existente = UsuarioCasa.query.filter_by(usuario_id=usuario.id, casa_id=casa.id).first()
+    if existente:
+        if existente.estado_invitacion == 'aceptada':
+            return ('ya_miembro', f'Ya perteneces a la casa "{casa.nombre}".')
+        return ('ya_pendiente', f'Ya tienes una solicitud pendiente para unirte a "{casa.nombre}".')
+    nueva_rel = UsuarioCasa(
+        usuario_id=usuario.id,
+        casa_id=casa.id,
+        rol='miembro',
+        estado_invitacion='pendiente'
+    )
+    db.session.add(nueva_rel)
+    db.session.commit()
+    return ('creada', f'Solicitud enviada. El administrador de "{casa.nombre}" debe aprobar tu ingreso.')
+
 def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not current_user.is_authenticated or not current_user.is_admin:
+        if not es_admin_casa(current_user):
             return jsonify({'error': 'Requiere permisos de administrador'}), 403
         return f(*args, **kwargs)
     return decorated_function

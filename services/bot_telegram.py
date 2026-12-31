@@ -47,7 +47,7 @@ def _get_usuarios_casa(telegram_user_id):
     """Devuelve los usuarios pertenecientes a la casa activa del usuario de Telegram."""
     user = Usuario.query.filter_by(telegram_chat_id=str(telegram_user_id)).first()
     if user and user.casa_activa_id:
-        rels = UsuarioCasa.query.filter_by(casa_id=user.casa_activa_id).all()
+        rels = UsuarioCasa.query.filter_by(casa_id=user.casa_activa_id, estado_invitacion='aceptada').all()
         return [r.usuario for r in rels if r.usuario]
     return Usuario.query.filter_by(is_tablet=False).all()
 

@@ -11,7 +11,7 @@
         <button class="perfil-tab-btn" data-target="panel-apariencia">🎨 Apariencia</button>
         <button class="perfil-tab-btn" data-target="panel-notif">🔔 Notificaciones</button>
         <button class="perfil-tab-btn" data-target="panel-entret">🎬 Entretenimiento</button>
-        {% if current_user.is_admin %}
+        {% if es_admin_casa %}
         <button class="perfil-tab-btn" data-target="panel-admin">🤖 Config. Telegram</button>
         {% endif %}
     </div>
@@ -268,24 +268,26 @@
         </div>
 
         <!-- Tab 3: Admin -->
-        {% if current_user.is_admin %}
+        {% if es_admin_casa %}
         <div id="panel-admin" class="tab-panel">
             <div class="dash-card">
                 <h3 class="dash-header">Gestión de la Casa</h3>
                 {% if casa_actual %}
                 <div class="neo-card" style="padding: 15px; background: rgba(99, 102, 241, 0.1); border: 1px solid var(--primary-color); margin-bottom: 20px;">
-                    <h4 style="margin-bottom: 10px; color: var(--primary-color);">Código de Invitación</h4>
-                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Comparte este código con tu familia para que puedan unirse a <strong>{{ casa_actual.nombre }}</strong> al registrarse:</p>
-                    <div style="display: flex; gap: 10px; align-items: center;">
-                        <code id="codigo-invitacion" style="font-size: 1.4rem; padding: 10px 15px; background: var(--bg-color); border-radius: 8px; letter-spacing: 2px;">{{ casa_actual.codigo_invitacion or 'SIN-CODIGO' }}</code>
-                        <button onclick="copiarCodigoCasa()" class="btn neo-button-secondary">📋 Copiar</button>
+                    <h4 style="margin-bottom: 10px; color: var(--primary-color);">🔗 Link de Acceso a la Casa</h4>
+                    <p style="font-size: 0.9rem; margin-bottom: 15px;">Comparte este link para que puedan solicitar unirse a <strong>{{ casa_actual.nombre }}</strong> (deberás aprobar las solicitudes en <a href="{{ url_for('casas.gestionar_casas') }}" style="color: var(--primary-color);">Mis Casas</a>):</p>
+                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                        <code id="link-invitacion-casa" style="font-size: 0.95rem; padding: 10px 15px; background: var(--bg-color); border-radius: 8px; word-break: break-all; flex: 1;">{{ request.url_root.rstrip('/') }}{{ url_for('casas.unirse_por_link', codigo=casa_actual.codigo_invitacion) }}</code>
+                        <button onclick="copiarLinkCasaPerfil()" class="btn neo-button-secondary">📋 Copiar Link</button>
                     </div>
                 </div>
                 <script>
-                function copiarCodigoCasa() {
-                    var text = document.getElementById("codigo-invitacion").innerText;
+                function copiarLinkCasaPerfil() {
+                    var text = document.getElementById("link-invitacion-casa").innerText.trim();
                     navigator.clipboard.writeText(text).then(function() {
-                        alert("Código copiado al portapapeles: " + text);
+                        showToast("Link copiado al portapapeles", "success");
+                    }).catch(function() {
+                        prompt("Copia este link:", text);
                     });
                 }
                 </script>
@@ -344,7 +346,7 @@
 
 
 
-{% if current_user.is_admin %}
+{% if es_admin_casa %}
 <!-- Modal for Creating User -->
 <div id="create-user-modal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
     <div class="modal-content" style="background-color: var(--card-bg); margin: 10% auto; padding: 20px; border: 1px solid var(--border-color); width: 80%; max-width: 400px; border-radius: 8px;">

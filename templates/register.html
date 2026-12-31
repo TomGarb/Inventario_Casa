@@ -4,6 +4,18 @@
 <div class="auth-container">
     <div class="auth-card neo-card" style="max-width: 500px; padding: 30px;">
         <h2 style="text-align: center; margin-bottom: 20px;">Crear Cuenta</h2>
+
+        {% if casa_invitacion %}
+        <div style="background: rgba(99, 102, 241, 0.12); border: 1px solid var(--primary-color); padding: 14px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+            <p style="margin: 0; color: var(--text-primary);">
+                🔗 Estás por solicitar acceso a la casa <strong>{{ casa_invitacion.nombre }}</strong>.
+            </p>
+            <p style="margin: 6px 0 0 0; font-size: 0.85rem; color: var(--text-secondary);">
+                Crea tu cuenta y el administrador aprobará tu ingreso.
+            </p>
+        </div>
+        {% endif %}
+
         <form class="auth-form" method="POST" action="{{ url_for('auth.register_page') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             
@@ -16,6 +28,7 @@
                 <input type="password" id="password" name="password" class="form-control neo-input" required autocomplete="new-password">
             </div>
 
+            {% if not casa_invitacion %}
             <hr style="margin: 20px 0; border: 1px solid rgba(255,255,255,0.1);">
 
             <h3 style="font-size: 1.1rem; margin-bottom: 15px;">Entorno de Inicio</h3>
@@ -27,7 +40,7 @@
                 </label>
                 <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
                     <input type="radio" name="tipo_accion" value="unirse" id="radio-unirse" onchange="toggleForm()">
-                    <span>🔗 Unirme a una casa</span>
+                    <span>🔎 Unirme a una casa</span>
                 </label>
             </div>
 
@@ -35,24 +48,21 @@
             <div id="seccion-crear">
                 <div class="form-group">
                     <label for="nombre_casa">Nombre de la Casa</label>
-                    <input type="text" id="nombre_casa" name="nombre_casa" class="form-control neo-input">
+                    <input type="text" id="nombre_casa" name="nombre_casa" class="form-control neo-input" placeholder="Ej: Casa Familia Pérez">
                 </div>
             </div>
 
             <!-- Sección Unirse a Casa -->
             <div id="seccion-unirse" style="display: none;">
-                <div class="form-group">
-                    <label for="codigo_casa">Código de Invitación</label>
-                    <input type="text" id="codigo_casa" name="codigo_casa" class="form-control neo-input" placeholder="Ej: A1B2C3D4">
-                </div>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); text-align: center; margin: 0;">
+                    Al crear tu cuenta podrás buscar la casa por nombre y enviar una solicitud al administrador.
+                </p>
             </div>
+            {% endif %}
 
-            <div class="form-group">
-                <label for="password_casa" id="label_password_casa">Contraseña de la Casa</label>
-                <input type="password" id="password_casa" name="password_casa" class="form-control neo-input" required>
-            </div>
-
-            <button type="submit" class="btn neo-button-primary" style="width: 100%; margin-top: 20px;">Completar Registro</button>
+            <button type="submit" class="btn neo-button-primary" style="width: 100%; margin-top: 20px;">
+                {% if casa_invitacion %}Crear Cuenta y Solicitar Ingreso{% else %}Completar Registro{% endif %}
+            </button>
         </form>
         <p style="margin-top: 20px; text-align: center; color: var(--text-primary);">
             ¿Ya tienes cuenta? <a href="{{ url_for('auth.login_page') }}" style="color: var(--primary-color);">Inicia sesión aquí</a>
@@ -60,30 +70,25 @@
     </div>
 </div>
 
+{% if not casa_invitacion %}
 <script>
 function toggleForm() {
     const isCrear = document.getElementById('radio-crear').checked;
     const secCrear = document.getElementById('seccion-crear');
     const secUnirse = document.getElementById('seccion-unirse');
-    const labelPwd = document.getElementById('label_password_casa');
     const inputNombre = document.getElementById('nombre_casa');
-    const inputCodigo = document.getElementById('codigo_casa');
 
     if (isCrear) {
         secCrear.style.display = 'block';
         secUnirse.style.display = 'none';
-        labelPwd.innerText = 'Crea una contraseña para tu casa';
         inputNombre.required = true;
-        inputCodigo.required = false;
     } else {
         secCrear.style.display = 'none';
         secUnirse.style.display = 'block';
-        labelPwd.innerText = 'Contraseña de la casa (Provista por el admin)';
         inputNombre.required = false;
-        inputCodigo.required = true;
     }
 }
-// Init toggle on load
 document.addEventListener('DOMContentLoaded', toggleForm);
 </script>
+{% endif %}
 {% endblock %}
